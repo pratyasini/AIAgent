@@ -1,0 +1,25 @@
+# https://docs.devin.ai/onboard-devin/environment-yaml
+
+# One-time setup (e.g., install system tools, global CLIs).
+initialize: |
+  # Python 3 and venv are pre-installed on the snapshot; no system setup needed.
+
+# Install project dependencies (runs during snapshot builds, surfaced to agent at session start).
+maintenance: |
+  python3 -m venv .venv
+  source .venv/bin/activate
+  pip install -r requirements.txt -r requirements-dev.txt
+
+knowledge:
+  - name: lint
+    contents: |
+      source .venv/bin/activate && ruff check .
+  - name: test
+    contents: |
+      source .venv/bin/activate && python -m pytest tests/ -v
+  - name: run_loan_assistant
+    contents: |
+      source .venv/bin/activate && python loan_eligibility_agent.py "What loan products do you offer?"
+  - name: api_key
+    contents: |
+      The gateway key is read from OPENAI_API_KEY or LLM_API_KEY. Copy .env.example to .env and fill in the key.
